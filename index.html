@@ -422,13 +422,20 @@ function animate(el,target,dur=1400){
   requestAnimationFrame(tick);
 }
 const kpis=document.querySelectorAll('.kpi');
-const obs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(e.isIntersecting){
-      const v=e.target.querySelector('.kpi-val');
-      const tgt=parseFloat(e.target.dataset.target);
-      animate(v,tgt);obs.unobserve(e.target);}});},{threshold:.3});
-kpis.forEach(k=>obs.observe(k));
+// fallback: si no hay animacion (PDF / print / sin scroll), valor final visible
+function fmt(t){return String(t).includes('.')?t.toFixed(1):Math.round(t).toLocaleString('es');}
+kpis.forEach(k=>{const v=k.querySelector('.kpi-val');
+  const tgt=parseFloat(k.dataset.target);v.textContent=fmt(tgt);v.dataset.tgt=tgt;});
+const isPrint=window.matchMedia&&window.matchMedia('print').matches;
+if(!isPrint){
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        const v=e.target.querySelector('.kpi-val');
+        const tgt=parseFloat(e.target.dataset.target);
+        v.textContent='0';animate(v,tgt);obs.unobserve(e.target);}});},{threshold:.3});
+  kpis.forEach(k=>obs.observe(k));
+}
 
 // fade-up al scroll
 const fObs=new IntersectionObserver(es=>{
